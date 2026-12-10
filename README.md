@@ -174,13 +174,22 @@ npm run update
 
 ### Dependencies held back
 
-Every dependency is on its latest release except the ones below, each blocked by something
-upstream. Dependabot is configured to skip the updates that cannot be merged, so a red
-Dependabot PR means something has genuinely changed.
+Every dependency is on its latest release. A few of them need a workaround until something
+changes upstream.
 
-| Dependency   | Held at | Blocked by                                                                                                                    |
-| ------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `typescript` | 6       | `@typescript-eslint` 8, the latest release, caps TypeScript at `<6.1.0`. TypeScript 7 (the native port) is not supported yet. |
+TypeScript 7 (the native port) does not ship a compiler API yet, and `@typescript-eslint` 8, the
+latest release, caps TypeScript at `<6.1.0`. Both versions are installed side by side, as
+[recommended by the TypeScript team](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/):
+
+- `typescript` is an alias of `@typescript/typescript6`, which re-exports the TypeScript 6 API.
+  Everything that imports the compiler uses it: `@typescript-eslint`, `fork-ts-checker-webpack-plugin`
+  and `ts-node`. Its executable is `tsc6`.
+- `@typescript/native` is an alias of `typescript@7`, which provides `tsc`, so `npm run typecheck`
+  runs on TypeScript 7.
+
+Once `@typescript-eslint` supports TypeScript 7.1 and its new API, drop `@typescript/typescript6` and
+point `typescript` back to the `typescript` package. Dependabot is configured to skip the TypeScript 7
+update of the `typescript` alias until then.
 
 `eslint-plugin-react` 7.37.5, the latest release, still declares `eslint@^9.7` as its peer dependency and calls
 `context.getFilename()`, which ESLint 10 removed. ESLint 10 is used anyway: an `overrides` entry in `package.json`
@@ -189,6 +198,12 @@ lifts the peer range, and `.config/eslint.config.mjs` wraps the plugin's rules w
 
 `react` and `react-dom` follow the version bundled by Grafana, since the plugin uses Grafana's own React
 at runtime: React 19 since Grafana 13.2, which is also what the `@grafana/*` packages now require.
+
+`npm audit` still reports `react-router` 6 and `i18next` 19. Both come from the `@grafana/*` packages
+(`@grafana/ui` pins `react-router` through `react-router-dom-v5-compat`, and `@grafana/i18n` pulls an old
+`i18next` through `i18next-pseudo`) and have no fixed release in the ranges they accept. Neither is part
+of the plugin's bundle: webpack treats both as externals, provided by Grafana at runtime. The `glob` and
+`minimatch` entries in `overrides` move the copies used by the build tools to their patched releases.
 
 On the Go side, both direct dependencies (`grafana-plugin-sdk-go` and `mongo-driver/v2`) and every
 indirect entry in `go.mod` are current. `go list -m -u all` still reports updates for modules that
