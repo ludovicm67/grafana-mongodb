@@ -10,4 +10,6 @@ Update every dependency to its latest release.
   need its API, such as `@typescript-eslint`.
 - Move `glob` and `minimatch` to their patched releases, which clears the `npm audit` warnings of
   the build tools.
+- Update the build configuration to `@grafana/create-plugin` 10.2.2. The development stack now runs
+  the Grafana OSS image, since the enterprise nightly images are no longer updated.
 - Build and test on Node.js 26 and Go 1.27.5, and run the development stack on Grafana 13.4.
