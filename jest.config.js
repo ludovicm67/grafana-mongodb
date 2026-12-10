@@ -10,8 +10,17 @@ const { grafanaESModules, nodeModulesToTransform } = require('./.config/jest/uti
 // in .config/README.md.
 const extraESModules = ['@react-hookz/web', '@ver0/deep-equal'];
 
+// Jest configuration provided by Grafana scaffolding
+const scaffoldConfig = require('./.config/jest.config');
+
+// The d3 packages used by @grafana/data now only ship `.mjs` files (d3-interpolate 3.0.2
+// and later), which the scaffolded transform pattern does not match. This mirrors the
+// `021-jest-transform-mjs` migration of create-plugin and can go once the scaffolding is
+// updated with it.
+const swcTransform = scaffoldConfig.transform['^.+\\.(t|j)sx?$'];
+
 module.exports = {
-  // Jest configuration provided by Grafana scaffolding
-  ...require('./.config/jest.config'),
+  ...scaffoldConfig,
+  transform: { '^.+\\.(t|j|mj)sx?$': swcTransform },
   transformIgnorePatterns: [nodeModulesToTransform([...grafanaESModules, ...extraESModules])],
 };

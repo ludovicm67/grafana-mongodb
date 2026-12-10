@@ -37,7 +37,9 @@ updates:
     # behind each entry. Only the blocked major is skipped, minor and patch
     # updates still come through.
     ignore:
-      # @typescript-eslint 8 caps TypeScript at <6.1.0.
+      # `typescript` is an alias of @typescript/typescript6, kept on the TypeScript 6 API
+      # for @typescript-eslint, which caps TypeScript at <6.1.0. TypeScript 7 itself comes
+      # through the `@typescript/native` alias. See "Dependencies held back" in README.md.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
 
