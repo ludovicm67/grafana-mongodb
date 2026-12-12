@@ -1,5 +1,30 @@
 # @ludovicm67/mongodb-datasource
 
+## 1.2.2
+
+### Patch Changes
+
+- a9c71be: Update every dependency to its latest release.
+
+  - Update the `@grafana/*` packages to 13.4, `grafana-plugin-sdk-go` to 0.303.3, `mongo-driver` to 2.11
+    and every other npm and Go dependency, including the indirect ones.
+  - Type check with TypeScript 7, installed side by side with TypeScript 6 for the tools that still
+    need its API, such as `@typescript-eslint`.
+  - Move `glob` and `minimatch` to their patched releases, which clears the `npm audit` warnings of
+    the build tools.
+  - Update the build configuration to `@grafana/create-plugin` 10.2.2. The development stack now runs
+    the Grafana OSS image, since the enterprise nightly images are no longer updated.
+  - Build and test on Node.js 26 and Go 1.27.5, and run the development stack on Grafana 13.4.
+
+- 51e87cc: Update dependencies and move the development stack to MongoDB 9.
+
+  - Update the `@grafana/*` packages to 13.3, `grafana-plugin-sdk-go` to 0.298, `tslib` to 2.9 and
+    the development dependencies.
+  - Run the development stack and the CI on MongoDB 9. MongoDB 8 images refuse to start on the
+    kernel now used by the GitHub runners (see SERVER-131779), and 9.0.4 is the first published
+    image with the fix. Set `MONGODB_VERSION` to use another version locally.
+  - Run the development stack and the end to end tests on Grafana 13.3.
+
 ## 1.2.1
 
 ### Patch Changes
